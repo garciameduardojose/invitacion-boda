@@ -238,7 +238,6 @@
   .estado.error{color:#7a3b2e}
   .gracias{max-width:500px;margin:30px auto 0;background:var(--papel);border:1px solid var(--salvia-claro);border-radius:var(--radio);padding:36px 22px}
   .gracias .script{font-family:var(--script);font-size:46px;color:var(--oliva-osc);line-height:1.2}
-  .limite{display:inline-block;font-size:14px;font-weight:700;letter-spacing:.16em;color:var(--oliva);margin-top:14px;text-transform:uppercase;border-top:1.5px solid var(--salvia-claro);border-bottom:1.5px solid var(--salvia-claro);padding:6px 12px}
 
   /* ---------- PIE ---------- */
   footer{text-align:center;padding:40px 16px 100px}
@@ -430,7 +429,6 @@
       <h2>¿Nos acompañas?</h2>
       <div class="regla"></div>
       <p class="texto">Tu presencia es el mejor regalo. Por favor ayúdanos a organizar todo confirmando tu asistencia.</p>
-      <div class="limite" id="fechaLimite"></div>
     </div>
 
     <!-- Formulario detectado por Netlify Forms -->
@@ -600,7 +598,6 @@ const BODA = {
   },
 
   rsvp: {
-    fechaLimite: "Antes del 30 de noviembre de 2026",
     maxPasesSinLink: 2,                                  // pases máximos si alguien entra sin link personalizado
     whatsapp: "584126612391"                             // respaldo si falla el envío
   }
@@ -733,7 +730,6 @@ if (metodos.length) {
   });
 }
 
-$("fechaLimite").textContent = BODA.rsvp.fechaLimite;
 
 /* ---------- Sobre de entrada + música ----------
    La música intenta sonar apenas carga la página. Si el navegador lo bloquea
