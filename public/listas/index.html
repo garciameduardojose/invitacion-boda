@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<meta name="referrer" content="no-referrer">
+<meta name="theme-color" content="#f5f3ee">
+<title>Lista de protocolo · Boda García Hernández</title>
+<link rel="icon" href="/favicon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@600;700&family=Pinyon+Script&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light;--base:#f5f3ee;--card:#fbfaf7;--olive:#535e36;--ink:#34392b;--muted:#595c51;--line:#cbcdbf;--sage:#e5eadb;--red:#813f2e;font:16px/1.4 system-ui,-apple-system,sans-serif;background:var(--base);color:var(--ink)}
+*{box-sizing:border-box}body{margin:0}[hidden]{display:none!important}
+main{max-width:690px;margin:auto;padding:16px max(14px,env(safe-area-inset-right)) max(28px,env(safe-area-inset-bottom)) max(14px,env(safe-area-inset-left))}
+header{text-align:center;margin:0 0 14px;padding:12px 12px 9px}
+header img{display:block;width:68px;margin:auto auto 4px}
+.kicker{font-size:12px;font-weight:700;letter-spacing:.16em;text-transform:uppercase;color:var(--olive)}
+h1{font:400 clamp(35px,8vw,49px)/1.1 "Pinyon Script",Georgia,cursive;margin:.22em 0 .05em}
+p{margin:.2rem 0}.card,.controls{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px}
+button,input{font:inherit;color:inherit}button{min-height:44px;cursor:pointer;background:var(--card);border:1px solid var(--line);border-radius:9px;padding:8px 11px;font-weight:650;touch-action:manipulation}
+button.primary,button[aria-pressed=true]{background:var(--olive);border-color:var(--olive);color:#fff}
+button.toggle[aria-pressed=true]{background:var(--sage);border-color:#929e7a;color:var(--ink)}
+button.secondary{color:var(--olive);background:transparent}
+button:disabled{opacity:.55;cursor:default}
+input{display:block;font-size:16px;width:100%;min-height:49px;padding:10px 12px;background:white;border:1px solid #a8ad99;border-radius:9px}
+button:focus-visible,input:focus-visible{outline:2px solid var(--olive);outline-offset:2px}
+label{display:block;margin-bottom:5px;font-weight:680}
+#login{max-width:410px;margin:auto}#login button{width:100%;margin-top:12px}
+.status{font-size:.82rem;color:var(--muted);margin-top:9px;min-height:1.15em}.notice{min-height:1.15em;color:var(--olive);font-size:.86rem;margin:7px 0 0;overflow-wrap:anywhere}.error{color:var(--red)}
+.controls{position:sticky;top:0;z-index:1;box-shadow:0 5px 20px #383d2c12}
+.buttons{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}.buttons button{font-size:.83rem}
+.toolbar{display:flex;justify-content:space-between;align-items:center;gap:5px;flex-wrap:wrap;margin:10px 0 4px}.toolbar button{font-size:.82rem}
+#list{list-style:none;margin:0;padding:0;display:grid;gap:9px}
+.entry h2{font:700 1.55rem/1.05 "Cormorant Garamond",Georgia,serif;margin:0;overflow-wrap:anywhere}
+.row{display:flex;gap:8px;align-items:flex-start;justify-content:space-between}
+.meta{font-size:.87rem;color:var(--muted);margin-top:5px}.table{flex:none;max-width:42%;overflow-wrap:anywhere;text-align:center;font-weight:750;border-radius:7px;background:var(--sage);color:#3b4629;padding:5px 8px;font-size:.84rem}
+.table.none{background:#eeeae2;color:#62574b}.arrived{color:#3b5b30}
+.actions{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin-top:9px}.actions button{font-size:.87rem}
+.step{display:inline-flex;align-items:center;gap:5px;background:#f0efe7;border-radius:9px;padding:0 2px}
+.step button{min-width:44px;font-size:1.15rem}.step span{font-variant-numeric:tabular-nums;font-size:.88rem;padding:0 3px}
+.note{margin:10px 0;color:var(--muted);font-size:.83rem}
+</style>
+<script type="module" src="/listas/lista.mjs"></script>
+</head>
+<body>
+<main>
+<header><img src="/monograma.png" alt=""><div class="kicker">Boda García Hernández · Protocolo</div><h1>Lista de entrada</h1></header>
+<noscript><p class="notice error">Activa JavaScript para abrir la lista de protocolo.</p></noscript>
+<form id="login" class="card" hidden>
+  <label for="clave">Clave de protocolo</label>
+  <input id="clave" type="password" required maxlength="60" autocomplete="current-password" autocapitalize="none" spellcheck="false">
+  <button class="primary" id="enter">Abrir lista</button>
+  <p class="notice" id="login-message" role="status"></p>
+</form>
+<p class="notice" id="loading" role="status">Conectando con la lista…</p>
+<section id="panel" hidden aria-label="Registro de llegadas">
+  <div class="controls">
+    <label for="buscar">Buscar nombre o apellido</label>
+    <input type="search" id="buscar" placeholder="Ej. García o Garcia" autocomplete="off" autocorrect="off" spellcheck="false">
+    <div class="buttons" role="group" aria-label="Filtrar por llegada">
+      <button type="button" data-filter="todos" aria-pressed="true">Todos</button>
+      <button type="button" data-filter="pendientes" aria-pressed="false">Por llegar</button>
+      <button type="button" data-filter="llegadas" aria-pressed="false">Llegaron</button>
+      <button type="button" data-filter="ausentes" aria-pressed="false">No llegaron</button>
+    </div>
+    <p class="status" id="connection"></p>
+    <p class="notice" id="notice" role="status"></p>
+  </div>
+  <div class="toolbar">
+    <strong id="summary"></strong>
+    <div><button type="button" id="refresh">Actualizar</button> <button type="button" id="logout" class="secondary">Salir</button></div>
+  </div>
+  <p class="note">Los acompañantes se muestran según los pases asignados. Puedes registrar sus llegadas por separado.</p>
+  <ul id="list"></ul>
+  <p id="empty" class="note" hidden></p>
+</section>
+</main>
+</body>
+</html>
