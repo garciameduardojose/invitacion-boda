@@ -286,4 +286,61 @@ main{max-width:560px;padding:22px 16px} .marco{padding:28px 22px;text-align:cent
       <ellipse cx="90" cy="16" rx="5" ry="2.6" transform="rotate(-25 90 16)"/>
     </g>
   </symbol>
-</svg><main><a class="back" href="/celebracion">← Volver a la celebración</a><header class="marco"><img class="monograma" src="/monograma.png" alt="Monograma original E M"><svg class="ramita" viewBox="0 0 120 24" aria-hidden="true"><use href="#ramita"/></svg><div class="eyebrow">Boda García Hernández</div><h1 class="nombres">Captura nuestros recuerdos</h1><div class="fecha"><div class="fecha-completa">12 · 12 · 2026</div></div></header><section class="tarjeta-suave" aria-label="Compartir fotos" style="margin-top:22px"><p class="texto">Ayúdanos a guardar los momentos más especiales de esta noche.</p><a class="btn lleno enviar" href="https://script.google.com/macros/s/AKfycbybus05wM6T2JzrZ_V-TYEG1zJ3IyQefzs6pWqfIJgIx5jHLX5UW0_dG7KP1vWvJTfe/exec" aria-describedby="info-fotos">Subir fotos</a><p id="info-fotos" class="preview">No necesitas una cuenta de Google. Puedes enviar fotos de hasta 10 MB, una por una. El álbum es privado.</p></section><footer><p>Eduardo José &amp; María Virginia</p></footer></main></body></html>
+</svg><main><a class="back" href="/celebracion">← Volver a la celebración</a><header class="marco"><img class="monograma" src="/monograma.png" alt="Monograma original E M"><svg class="ramita" viewBox="0 0 120 24" aria-hidden="true"><use href="#ramita"/></svg><div class="eyebrow">Boda García Hernández</div><h1 class="nombres">Captura nuestros recuerdos</h1><div class="fecha"><div class="fecha-completa">12 · 12 · 2026</div></div></header><form id="form-fotos" enctype="multipart/form-data">
+ <p class="texto">Ayúdanos a guardar los momentos más especiales de esta noche.</p>
+ <div class="campo"><label class="tit" for="foto">Elige una foto</label>
+ <input id="foto" type="file" accept="image/jpeg,image/png,image/webp,image/heic,image/heif,.heic,.heif" required aria-describedby="info-fotos"></div>
+ <button id="enviar-foto" class="btn lleno enviar" type="submit">Enviar foto</button>
+ <p id="info-fotos" class="preview">Envía una foto a la vez. No necesitas una cuenta. Las fotos se guardan en un álbum privado.</p>
+ <p id="estado-foto" class="estado" role="status" aria-live="polite"></p>
+ <noscript><p>Activa JavaScript para enviar fotos desde esta página.</p></noscript>
+</form>
+<script>
+(() => {
+ const form = document.getElementById('form-fotos');
+ const input = document.getElementById('foto');
+ const send = document.getElementById('enviar-foto');
+ const status = document.getElementById('estado-foto');
+ const max = 4 * 1024 * 1024;
+ const show = (message,error=false) => {status.textContent=message;status.classList.toggle('error',error);};
+ async function prepare(file) {
+  if (file.size <= max) return file;
+  if (file.size > 35 * 1024 * 1024) throw Error('Esta foto supera 35 MB. Elige una versión más ligera.');
+  const url = URL.createObjectURL(file);
+  try {
+   const img = new Image();
+   await new Promise((resolve,reject) => {img.onload=resolve;img.onerror=reject;img.src=url;});
+   const canvas = document.createElement('canvas');
+   const ctx = canvas.getContext('2d',{alpha:false});
+   for (const edge of [2400,1800,1200]) {
+    const ratio = Math.min(1,edge/Math.max(img.naturalWidth,img.naturalHeight));
+    canvas.width = Math.max(1,Math.round(img.naturalWidth*ratio));
+    canvas.height = Math.max(1,Math.round(img.naturalHeight*ratio));
+    ctx.fillStyle = '#fff'; ctx.fillRect(0,0,canvas.width,canvas.height);
+    ctx.drawImage(img,0,0,canvas.width,canvas.height);
+    const compressed = await new Promise(resolve => canvas.toBlob(resolve,'image/jpeg',0.86));
+    if (compressed && compressed.size <= max) return compressed;
+   }
+  } catch (_) {
+   // Unsupported device or format. The user can choose a smaller image.
+  } finally {URL.revokeObjectURL(url);}
+  throw Error('No pudimos reducir esta foto. Elige una versión JPG, PNG, WebP o HEIC de hasta 4 MB.');
+ }
+ form.addEventListener('submit',async event => {
+  event.preventDefault();
+  if (send.disabled || !input.files.length) return;
+  send.disabled = true; input.disabled=true; show('Preparando tu foto…');
+  const file = input.files[0];
+  try {
+   const photo = await prepare(file);
+   show('Guardando tu foto…');
+   const response = await fetch('/.netlify/functions/recuerdos-foto',{method:'POST',headers:{'Content-Type':'application/octet-stream'},body:photo});
+   const result = await response.json().catch(()=>null);
+   if (!response.ok || !result?.ok) throw Error(result?.message || 'No se pudo confirmar el envío. Intenta de nuevo.');
+   form.reset(); show('¡Gracias! Tu foto se guardó. Puedes enviar otra.');
+  } catch(error) {
+   show(error instanceof TypeError?'Revisa tu conexión e intenta de nuevo.':error.message,true);
+  } finally {send.disabled=false;input.disabled=false;}
+ });
+})();
+</script><footer><p>Eduardo José &amp; María Virginia</p></footer></main></body></html>
