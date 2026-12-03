@@ -28,7 +28,7 @@ button:disabled{opacity:.55;cursor:default}
 input{display:block;font-size:16px;width:100%;min-height:49px;padding:10px 12px;background:white;border:1px solid #a8ad99;border-radius:9px}
 button:focus-visible,input:focus-visible{outline:2px solid var(--olive);outline-offset:2px}
 label{display:block;margin-bottom:5px;font-weight:680}
-#login{max-width:410px;margin:auto}#login button{width:100%;margin-top:12px}
+#access{max-width:410px;margin:auto;text-align:center}#access h2{font:700 1.6rem/1.1 "Cormorant Garamond",Georgia,serif;margin:0 0 8px}#access button{margin-top:12px}
 .status{font-size:.82rem;color:var(--muted);margin-top:9px;min-height:1.15em}.notice{min-height:1.15em;color:var(--olive);font-size:.86rem;margin:7px 0 0;overflow-wrap:anywhere}.error{color:var(--red)}
 .controls{position:sticky;top:0;z-index:1;box-shadow:0 5px 20px #383d2c12}
 .buttons{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}.buttons button{font-size:.83rem}
@@ -43,18 +43,17 @@ label{display:block;margin-bottom:5px;font-weight:680}
 .step button{min-width:44px;font-size:1.15rem}.step span{font-variant-numeric:tabular-nums;font-size:.88rem;padding:0 3px}
 .note{margin:10px 0;color:var(--muted);font-size:.83rem}
 </style>
-<script type="module" src="/listas/lista.mjs"></script>
+<script type="module" src="/listas/lista.mjs?v=enlace"></script>
 </head>
 <body>
 <main>
 <header><img src="/monograma.png" alt=""><div class="kicker">Boda García Hernández · Protocolo</div><h1>Lista de entrada</h1></header>
 <noscript><p class="notice error">Activa JavaScript para abrir la lista de protocolo.</p></noscript>
-<form id="login" class="card" hidden>
-  <label for="clave">Clave de protocolo</label>
-  <input id="clave" type="password" required maxlength="60" autocomplete="current-password" autocapitalize="none" spellcheck="false">
-  <button class="primary" id="enter">Abrir lista</button>
-  <p class="notice" id="login-message" role="status"></p>
-</form>
+<section id="access" class="card" hidden aria-labelledby="access-title">
+  <h2 id="access-title">Acceso de protocolo</h2>
+  <p class="notice" id="access-message" role="status"></p>
+  <button class="primary" id="retry" type="button" hidden>Reintentar</button>
+</section>
 <p class="notice" id="loading" role="status">Conectando con la lista…</p>
 <section id="panel" hidden aria-label="Registro de llegadas">
   <div class="controls">

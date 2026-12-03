@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import { createHash } from "node:crypto";
 import { createHandler } from "../netlify/functions/protocolo.mjs";
-import { coincide } from "../public/listas/lista.mjs";
+import { coincide, accesoDelEnlace } from "../public/listas/lista.mjs";
 
 class Store {
   data = new Map();
@@ -19,7 +19,7 @@ class Store {
 }
 
 const origin = "https://boda.example.test";
-const key = "1234567890abcdef1234567890ab"; // test fixture only
+const key = "1234567890abcdef1234567890abcdef"; // test fixture only
 const digest = createHash("sha256").update(key).digest("hex");
 
 async function fixture() {
@@ -38,7 +38,7 @@ async function fixture() {
     return {status:res.status, headers:res.headers, ...(await res.json())};
   };
   const login = async () => {
-    const r = await call("entrar",{body:{clave:key.toUpperCase().match(/.{4}/g).join("-")}});
+    const r = await call("abrir",{body:{acceso:key}});
     assert.equal(r.status,200);
     const cookie = r.headers.get("set-cookie");
     assert.match(cookie,/HttpOnly; SameSite=Strict/);
@@ -55,8 +55,8 @@ test("García y Garcia dan el mismo resultado; busca por palabras sin importar o
 test("la lista exige sesión, no revela teléfonos y muestra mesas cuando hay asignación",async()=>{
   const {call,login} = await fixture();
   assert.equal((await call("lista")).status,401);
-  assert.equal((await call("entrar",{body:{clave:"mala"}})).status,401);
-  assert.equal((await call("entrar",{body:{clave:key},from:"https://otro.test"})).status,403);
+  assert.equal((await call("abrir",{body:{acceso:"mala"}})).status,401);
+  assert.equal((await call("abrir",{body:{acceso:key},from:"https://otro.test"})).status,403);
   assert.equal((await call("lista",{site:"https://preview.test"})).status,404);
   const cookie = await login();
   const r = await call("lista",{cookie});
@@ -90,4 +90,12 @@ test("dos teléfonos escriben en paralelo sin perder registros; validación en m
   assert.equal((await call("estado",{cookie:a})).llegadas[g.id].acompanantes,1);
   assert.equal((await call("marcar",{cookie:a,body:{...d,version:1,acompanantes:1}})).status,400);
   assert.equal((await call("marcar",{cookie:a,body:{...d,version:1,titular:false,noLlegaron:true}})).llegadas[d.id].noLlegaron,true);
+});
+
+test("el enlace acepta el token completo sin escribir una clave",async()=>{
+  assert.equal(accesoDelEnlace("#acceso="+key),key);
+  assert.equal(accesoDelEnlace("#acceso=123"),"");
+  assert.equal(accesoDelEnlace(""),"");
+  const {call} = await fixture();
+  assert.equal((await call("entrar",{body:{clave:key}})).status,401);
 });

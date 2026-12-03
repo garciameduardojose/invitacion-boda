@@ -62,6 +62,25 @@
   .cifra span{font-size:13px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--suave)}
   .si{color:var(--ok);font-weight:700} .no{color:var(--alerta);font-weight:700}
   td.msg{max-width:260px;color:var(--suave);font-size:15px}
+  .mesa-col{min-width:12rem}
+  .mesa-editor{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:4px;padding:3px;
+    border:1px solid #d0d3c1;border-radius:13px;background:#eeede4;transition:background .18s,border-color .18s}
+  .mesa-editor[data-asignada="true"]{background:#e8ecdf;border-color:#bdc7a7}
+  .mesa-editor:focus-within{border-color:var(--oliva);box-shadow:0 0 0 2px #9ba57840}
+  .mesa-valor{display:flex;min-width:0;align-items:center;gap:5px;padding-left:8px;color:var(--oliva)}
+  .mesa-valor svg{width:17px;height:17px;flex:none}
+  .mesa-valor input{width:100%;min-width:0;min-height:44px;padding:4px 2px;border:0;border-radius:0;
+    background:transparent;color:var(--oliva-osc);font:700 17px/1.1 "Cormorant Garamond",Georgia,serif}
+  .mesa-valor input::placeholder{color:#666857;font-style:italic;font-weight:600;opacity:1}
+  .mesa-valor input:focus{outline:none}
+  td .mesa-guardar{min-height:44px;padding:5px 10px;border:1px solid #b8bda8;border-radius:9px;
+    background:#f7f5ed;color:#4d5732;font-size:12px;letter-spacing:.03em;text-transform:none}
+  td .mesa-guardar:hover:not(:disabled),td .mesa-guardar:focus-visible{background:#4d5732;color:#fff}
+  td .mesa-guardar:focus-visible{outline:2px solid var(--oliva);outline-offset:2px}
+  .mesa-aviso{font-size:14px;line-height:1.2;color:var(--suave);padding:3px 3px 0;overflow-wrap:anywhere}
+  .mesa-aviso:empty{padding:0}
+  .mesa-aviso[data-estado="ok"]{color:var(--ok)}
+  .mesa-aviso[data-estado="error"]{color:var(--alerta)}
 </style>
 </head>
 <body>
@@ -133,7 +152,7 @@ Eduardo y María Virginia</textarea>
     <div class="ayuda">Usa <code>{nombre}</code>, <code>{link}</code> y <code>{pases}</code>. <b>WhatsApp</b> abre el chat del invitado con el mensaje ya escrito; <b>Copiar mensaje</b> lo copia para pegarlo donde quieras. El Excel de mensajes trae lo mismo, con un enlace "Abrir chat" por invitado.</div>
     <div class="tabla" style="margin-top:14px">
       <table>
-        <thead><tr><th>#</th><th>Invitado</th><th>Pases</th><th>Teléfono</th><th>Respuesta</th><th>Mesa</th><th></th></tr></thead>
+        <thead><tr><th>#</th><th>Invitado</th><th>Pases</th><th>Teléfono</th><th>Respuesta</th><th class="mesa-col">Mesa</th><th></th></tr></thead>
         <tbody id="cuerpoGuardados"></tbody>
       </table>
     </div>
@@ -355,7 +374,18 @@ function pintarGuardados(){
       <td>${i + 1}</td><td>${esc(g.nombre)}</td><td>${g.pases}</td>
       <td class="tel">${esc(verTel(telDe(g)))}</td>
       <td class="${clase}">${esc(textoRespuesta(r))}</td>
-      <td><input type="text" maxlength="60" value="${esc(g.mesa || '')}" placeholder="Sin mesa" aria-label="Mesa de ${esc(g.nombre)}" style="width:7.5rem"> <button type="button" data-mesa="${esc(g.codigo)}">Guardar</button><div role="status"></div></td>
+      <td class="mesa-col">
+        <div class="mesa-editor" data-asignada="${Boolean(g.mesa)}">
+          <label class="mesa-valor">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M3 10.5h18M5.2 10.5 7 6h10l1.8 4.5M7 11v6.5m10-6.5v6.5M6 17.5h2m8 0h2"/>
+            </svg>
+            <input class="mesa-campo" type="text" maxlength="60" value="${esc(g.mesa || '')}" placeholder="Sin asignar" aria-label="Mesa de ${esc(g.nombre)}" autocomplete="off" enterkeyhint="done">
+          </label>
+          <button class="mesa-guardar" type="button" data-mesa="${esc(g.codigo)}" aria-label="Guardar mesa de ${esc(g.nombre)}">Guardar</button>
+        </div>
+        <div class="mesa-aviso" role="status"></div>
+      </td>
       <td class="acciones">
         <a class="btn" href="${esc(whatsappDe(g))}" target="_blank" rel="noopener">WhatsApp</a>
         <button data-copiar-msg="${esc(g.codigo)}">Copiar mensaje</button>
@@ -372,6 +402,8 @@ async function guardarMesa(boton){
   const input = celda.querySelector("input");
   const aviso = celda.querySelector('[role="status"]');
   const codigo = boton.dataset.mesa;
+  if (boton.disabled) return;
+  aviso.dataset.estado = "espera";
   boton.disabled = input.disabled = true;
   aviso.textContent = "Guardando…";
   try {
@@ -379,8 +411,11 @@ async function guardarMesa(boton){
     const invitado = guardados.find(g => g.codigo === codigo);
     if (invitado) invitado.mesa = datos.mesa;
     input.value = datos.mesa;
-    aviso.textContent = datos.mesa ? "Mesa guardada" : "Sin mesa";
+    boton.closest(".mesa-editor").dataset.asignada = String(Boolean(datos.mesa));
+    aviso.dataset.estado = "ok";
+    aviso.textContent = datos.mesa ? "✓ Mesa guardada" : "✓ Mesa sin asignar";
   } catch (error) {
+    aviso.dataset.estado = "error";
     aviso.textContent = error.message;
   } finally {
     boton.disabled = input.disabled = false;
@@ -503,6 +538,11 @@ async function copiar(boton, texto, etiqueta){
   catch(_) { prompt("Copia el texto:", texto); }
   setTimeout(() => boton.textContent = etiqueta, 1500);
 }
+$("cuerpoGuardados").addEventListener("keydown", e => {
+  if (e.key !== "Enter" || e.isComposing || !e.target.matches(".mesa-campo")) return;
+  e.preventDefault();
+  e.target.closest(".mesa-editor").querySelector("[data-mesa]")?.click();
+});
 $("cuerpoGuardados").addEventListener("click", e => {
   const mesa = e.target.closest("[data-mesa]");
   if (mesa) { guardarMesa(mesa); return; }

@@ -5,13 +5,16 @@ export function coincide(nombre,busqueda) {
   return normalizar(busqueda).split(" ").every(palabra => n.includes(palabra));
 }
 
+// Keep the invite token out of server URLs and clear it after the page opens.
+export const accesoDelEnlace = hash => /^#acceso=([a-f0-9]{32})$/.exec(hash)?.[1] ?? "";
+
 const empty = { titular:false, acompanantes:0, noLlegaron:false, version:0 };
 const endpoint = "/.netlify/functions/protocolo";
 if (typeof document !== "undefined") iniciar();
 
 function iniciar() {
   const $ = id => document.getElementById(id);
-  const login = $("login"), panel = $("panel"), list = $("list"), search = $("buscar");
+  const access = $("access"), panel = $("panel"), list = $("list"), search = $("buscar");
   const filters = [...document.querySelectorAll("[data-filter]")];
   let guests = [], arrivals = {}, revision = -1, filter = "todos";
   let logged = false, polling = false, online = false, working = null, epoch = 0, lastList = 0;
@@ -39,18 +42,19 @@ function iniciar() {
       return {status:0,error:"No hay respuesta del servidor. Verifica tu conexión."};
     } finally { clearTimeout(timer); }
   }
-  function lock(error) {
+  function lock(error, retry = false) {
     epoch++;
     logged = false; online = false; guests = []; arrivals = {}; revision = -1; lastList = 0; working = null;
     list.replaceChildren(); visible.clear(); search.value = "";
     panel.hidden = true;
     $("loading").hidden = true;
-    login.hidden = false;
-    message("login-message",error || "",Boolean(error));
+    access.hidden = false;
+    $("retry").hidden = !retry;
+    message("access-message",error || "Vuelve a abrir el enlace privado que te compartieron.",Boolean(error));
   }
   function closed(error) {
     lock();
-    login.hidden = true;
+    access.hidden = true;
     $("loading").hidden = false;
     message("loading",error,true);
   }
@@ -60,7 +64,7 @@ function iniciar() {
     return false;
   }
   function unlock() {
-    logged = true; login.hidden = true; $("loading").hidden = true; panel.hidden = false;
+    logged = true; access.hidden = true; $("loading").hidden = true; panel.hidden = false;
     message("notice","");
   }
   function apply(r) {
@@ -150,7 +154,7 @@ function iniciar() {
       if (start !== epoch || expired(r)) return;
       if (r.status !== 200) {
         if (!logged) {
-          lock(r.error);
+          lock(r.error,true);
         } else if (connection(false)) render();
         return;
       }
@@ -159,7 +163,7 @@ function iniciar() {
         const data = await request("lista");
         if (start !== epoch || expired(data)) return;
         if (data.status !== 200) {
-          if (!logged) lock(data.error);
+          if (!logged) lock(data.error,true);
           else if (connection(false)) render();
           return;
         }
@@ -170,18 +174,32 @@ function iniciar() {
       if (connection(true) || changed) render();
     } finally { polling = false; }
   }
-  login.addEventListener("submit",async e => {
-    e.preventDefault();
-    if ($("enter").disabled) return;
-    $("enter").disabled = true;
-    message("login-message","Abriendo lista…");
-    const r = await request("entrar",{clave:$("clave").value});
-    $("clave").value = "";
-    if (r.status === 200) await sync(true);
-    else if (r.status === 410) closed(r.error);
-    else message("login-message",r.error,true);
-    $("enter").disabled = false;
-  });
+  let opening = false;
+  async function openLink() {
+    if (opening || logged) return;
+    opening = true;
+    const hash = window.location.hash;
+    const token = accesoDelEnlace(hash);
+    access.hidden = true;
+    $("loading").hidden = false;
+    message("loading","Abriendo la lista…");
+    try {
+      if (token) {
+        const r = await request("abrir",{acceso:token});
+        if (expired(r)) return;
+        if (r.status !== 200) { lock(r.error,true); return; }
+      } else if (hash.startsWith("#acceso=")) {
+        lock("El enlace parece incompleto. Abre el enlace original.");
+        return;
+      }
+      await sync(true);
+      if (logged && token) {
+        try { window.history.replaceState(null,"",window.location.pathname); } catch {}
+      }
+    } finally { opening = false; }
+  }
+  $("retry").addEventListener("click", openLink);
+  window.addEventListener("hashchange", openLink);
   search.addEventListener("input",render);
   filters.forEach(b => b.addEventListener("click",() => {
     filter = b.dataset.filter;
@@ -225,5 +243,5 @@ function iniciar() {
   window.addEventListener("online",() => { if (logged) sync(); });
   window.addEventListener("offline",() => { if (logged && connection(false)) render(); });
   window.addEventListener("pageshow",e => { if (e.persisted && logged) sync(); });
-  sync(true);
+  openLink();
 }

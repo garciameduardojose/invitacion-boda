@@ -1,9 +1,9 @@
 import { getStore } from "@netlify/blobs";
 import { createHash, randomBytes, timingSafeEqual } from "node:crypto";
 
-// The verifier hashes a randomly generated 112-bit key. Never commit the actual key.
+// The verifier hashes a randomly generated 128-bit link token. Never commit the actual token.
 // Changing this digest also invalidates prior sessions, without affecting check-ins.
-const DIGEST = "db155a85638e3048db6e9b8ec8dfe7d004d130bf0df7c692873798efe0229ef0";
+const DIGEST = "9b3be43d4f88d7b5645ff513ac07a09812c08c45011814edf002f6b007693feb";
 const ORIGIN = "https://boda-garciahernandez.netlify.app";
 const CLOSES = Date.parse("2026-12-14T00:00:00-04:00");
 const COOKIE = "__Secure-boda-protocolo";
@@ -62,12 +62,12 @@ export function createHandler({ stores, origin = ORIGIN, digest = DIGEST, closes
       const cookieValue = (req.headers.get("cookie") || "").split(/;\s*/).find(s => s.startsWith(COOKIE + "="))?.slice(COOKIE.length + 1);
       const db = stores();
       const sessionKey = token => digest.slice(0,16) + "/" + sha256(token);
-      if (req.method === "POST" && action === "entrar") {
+      if (req.method === "POST" && action === "abrir") {
         const body = await readJSON(req);
-        const key = typeof body?.clave === "string" ? body.clave.replace(/[\s-]/g,"").toLowerCase() : "";
-        if (!/^[a-f0-9]{28}$/.test(key) ||
+        const key = typeof body?.acceso === "string" ? body.acceso : "";
+        if (!/^[a-f0-9]{32}$/.test(key) ||
             !timingSafeEqual(Buffer.from(sha256(key), "hex"), Buffer.from(digest, "hex"))) {
-          return fail("La clave no es correcta.",401);
+          return fail("Este enlace de protocolo no es válido.",401);
         }
         const token = randomBytes(32).toString("base64url");
         const age = Math.max(1, Math.min(43200, Math.ceil((closes-now())/1000)));
@@ -76,9 +76,9 @@ export function createHandler({ stores, origin = ORIGIN, digest = DIGEST, closes
       }
 
       const sessionId = cookieValue && /^[A-Za-z0-9_-]{43}$/.test(cookieValue) ? sessionKey(cookieValue) : null;
-      if (!sessionId) return fail("Ingresa la clave de protocolo.",401);
+      if (!sessionId) return fail("Abre el enlace privado de protocolo.",401);
       const session = await readStore(db.sessions,sessionId);
-      if (!(session?.exp > now())) return fail("Tu sesión terminó. Vuelve a ingresar la clave.",401);
+      if (!(session?.exp > now())) return fail("Tu sesión terminó. Vuelve a abrir el enlace privado.",401);
 
       if (req.method === "POST" && action === "salir") {
         await db.sessions.delete(sessionId);
