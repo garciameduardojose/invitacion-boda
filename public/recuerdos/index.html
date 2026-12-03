@@ -271,7 +271,7 @@
     #portada .pt-puerta::after{transition:opacity .3s ease!important}
   }
 
-main{max-width:560px;padding:22px 16px} .marco{padding:28px 22px;text-align:center;margin:0} .monograma{width:110px} .nombres{font-size:clamp(38px,10vw,58px)} .cards{display:grid;gap:12px;margin-top:22px}.activity{display:grid;grid-template-columns:44px 1fr 16px;gap:12px;align-items:center;text-align:left;text-decoration:none;background:var(--papel);border:1px solid var(--linea);border-radius:var(--radio);padding:18px 14px;box-shadow:var(--sombra)}.activity svg{width:38px;height:38px;color:var(--oliva)}.activity strong{display:block;font-size:23px;line-height:1.1;color:var(--oliva-osc)}.activity small{display:block;font-size:17px;line-height:1.3;color:var(--texto-suave);margin-top:5px}.activity:focus-visible,.btn:focus-visible{outline:2px solid var(--oliva);outline-offset:3px}.back{display:inline-block;margin-bottom:18px;color:var(--oliva)}.tabs{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin:20px 0}.btn:disabled{opacity:.5;cursor:not-allowed}footer{padding:18px 0 32px}.preview{font-size:16px;color:var(--texto-suave);margin:16px 0}.tarjeta-suave{padding:24px 18px}form{margin-top:20px}input[type=file]{max-width:100%;font:inherit;font-size:17px}</style></head><body><svg width="0" height="0" style="position:absolute" aria-hidden="true">
+main{max-width:560px;padding:22px 16px} .marco{padding:28px 22px;text-align:center;margin:0} .monograma{width:110px} .nombres{font-size:clamp(38px,10vw,58px)} .cards{display:grid;gap:12px;margin-top:22px}.activity{display:grid;grid-template-columns:44px 1fr 16px;gap:12px;align-items:center;text-align:left;text-decoration:none;background:var(--papel);border:1px solid var(--linea);border-radius:var(--radio);padding:18px 14px;box-shadow:var(--sombra)}.activity svg{width:38px;height:38px;color:var(--oliva)}.activity strong{display:block;font-size:23px;line-height:1.1;color:var(--oliva-osc)}.activity small{display:block;font-size:17px;line-height:1.3;color:var(--texto-suave);margin-top:5px}.activity:focus-visible,.btn:focus-visible{outline:2px solid var(--oliva);outline-offset:3px}.back{display:inline-block;margin-bottom:18px;color:var(--oliva)}.tabs{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin:20px 0}.btn:disabled{opacity:.5;cursor:not-allowed}footer{padding:18px 0 32px}.preview{font-size:16px;color:var(--texto-suave);margin:16px 0}.tarjeta-suave{padding:24px 18px}form{margin-top:20px}input[type=file]{max-width:100%;font:inherit;font-size:17px}.selector-fotos{position:relative;display:block}.selector-fotos-etiqueta{display:flex;align-items:center;justify-content:center;gap:10px;min-height:64px;width:100%;padding:12px 16px;border:1.5px solid var(--salvia);border-radius:12px;background:#f1f2ea;color:var(--oliva-osc);font-family:var(--serif);font-size:clamp(22px,6vw,27px);font-weight:700;line-height:1.1;text-align:center;cursor:pointer}.selector-fotos input[type=file]{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer}.selector-fotos:focus-within .selector-fotos-etiqueta{outline:2px solid var(--oliva);outline-offset:3px}.selector-fotos:has(input:disabled){opacity:.6}.cuenta-fotos{margin:8px 0 0;text-align:center}.errores-fotos{color:#7a3b2e;font-size:16px;margin:8px 0 0;padding-left:20px;overflow-wrap:anywhere}.errores-fotos[hidden]{display:none}</style></head><body><svg width="0" height="0" style="position:absolute" aria-hidden="true">
   <symbol id="ramita" viewBox="0 0 120 24">
     <path d="M4 12 H116" stroke="currentColor" stroke-width="1.2" fill="none"/>
     <g fill="currentColor" opacity=".85">
@@ -288,11 +288,20 @@ main{max-width:560px;padding:22px 16px} .marco{padding:28px 22px;text-align:cent
   </symbol>
 </svg><main><a class="back" href="/celebracion">← Volver a la celebración</a><header class="marco"><img class="monograma" src="/monograma.png" alt="Monograma original E M"><svg class="ramita" viewBox="0 0 120 24" aria-hidden="true"><use href="#ramita"/></svg><div class="eyebrow">Boda García Hernández</div><h1 class="nombres">Captura nuestros recuerdos</h1><div class="fecha"><div class="fecha-completa">12 · 12 · 2026</div></div></header><form id="form-fotos" enctype="multipart/form-data">
  <p class="texto">Ayúdanos a guardar los momentos más especiales de esta noche.</p>
- <div class="campo"><label class="tit" for="foto">Elige una foto</label>
- <input id="foto" type="file" accept="image/jpeg,image/png,image/webp,image/heic,image/heif,.heic,.heif" required aria-describedby="info-fotos"></div>
- <button id="enviar-foto" class="btn lleno enviar" type="submit">Enviar foto</button>
- <p id="info-fotos" class="preview">Envía una foto a la vez. No necesitas una cuenta. Las fotos se guardan en un álbum privado.</p>
+ <div class="campo">
+  <div class="selector-fotos">
+   <label class="selector-fotos-etiqueta" for="foto">
+    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="3"/><circle cx="9" cy="9" r="1.5"/><path d="m4 17 4-4 3 3 4-5 5 5"/></svg>
+    Seleccionar fotos
+   </label>
+   <input id="foto" type="file" multiple accept="image/jpeg,image/png,image/webp,image/heic,image/heif,.heic,.heif" aria-describedby="info-fotos cuenta-fotos">
+  </div>
+  <p id="cuenta-fotos" class="preview cuenta-fotos" aria-live="polite">Ninguna foto seleccionada</p>
+ </div>
+ <button id="enviar-foto" class="btn lleno enviar" type="submit" disabled>Enviar fotos</button>
+ <p id="info-fotos" class="preview">Puedes seleccionar hasta 30 fotos por envío. No necesitas una cuenta. Las fotos se guardan en un álbum privado.</p>
  <p id="estado-foto" class="estado" role="status" aria-live="polite"></p>
+ <ul id="errores-fotos" class="errores-fotos" hidden></ul>
  <noscript><p>Activa JavaScript para enviar fotos desde esta página.</p></noscript>
 </form>
 <script>
@@ -301,8 +310,35 @@ main{max-width:560px;padding:22px 16px} .marco{padding:28px 22px;text-align:cent
  const input = document.getElementById('foto');
  const send = document.getElementById('enviar-foto');
  const status = document.getElementById('estado-foto');
+ const count = document.getElementById('cuenta-fotos');
+ const errors = document.getElementById('errores-fotos');
  const max = 4 * 1024 * 1024;
+ const batchLimit = 30;
+ let pending = [];
+ let busy = false;
+ let retry = false;
  const show = (message,error=false) => {status.textContent=message;status.classList.toggle('error',error);};
+ const photos = n => n === 1 ? '1 foto' : n + ' fotos';
+ function update() {
+  send.disabled = busy || !pending.length;
+  input.disabled = busy;
+  send.textContent = busy ? 'Enviando…' : retry ? 'Reintentar ' + photos(pending.length) : pending.length ? 'Enviar ' + photos(pending.length) : 'Enviar fotos';
+  count.textContent = pending.length ? (retry ? photos(pending.length) + (pending.length === 1 ? ' pendiente' : ' pendientes') : photos(pending.length) + (pending.length === 1 ? ' seleccionada' : ' seleccionadas')) : 'Ninguna foto seleccionada';
+ }
+ input.addEventListener('change', () => {
+  if (busy) return;
+  pending = Array.from(input.files);
+  retry = false;
+  errors.replaceChildren();
+  errors.hidden = true;
+  show('');
+  if (pending.length > batchLimit) {
+   pending = [];
+   input.value = '';
+   show('Selecciona hasta 30 fotos por envío. Puedes mandar el resto en otro grupo.',true);
+  }
+  update();
+ });
  async function prepare(file) {
   if (file.size <= max) return file;
   if (file.size > 35 * 1024 * 1024) throw Error('Esta foto supera 35 MB. Elige una versión más ligera.');
@@ -326,21 +362,47 @@ main{max-width:560px;padding:22px 16px} .marco{padding:28px 22px;text-align:cent
   } finally {URL.revokeObjectURL(url);}
   throw Error('No pudimos reducir esta foto. Elige una versión JPG, PNG, WebP o HEIC de hasta 4 MB.');
  }
+
  form.addEventListener('submit',async event => {
   event.preventDefault();
-  if (send.disabled || !input.files.length) return;
-  send.disabled = true; input.disabled=true; show('Preparando tu foto…');
-  const file = input.files[0];
+  if (busy || !pending.length) return;
+  const batch = pending.slice();
+  const failed = [];
+  busy = true;
+  errors.replaceChildren();
+  errors.hidden = true;
+  update();
   try {
-   const photo = await prepare(file);
-   show('Guardando tu foto…');
-   const response = await fetch('/.netlify/functions/recuerdos-foto',{method:'POST',headers:{'Content-Type':'application/octet-stream'},body:photo});
-   const result = await response.json().catch(()=>null);
-   if (!response.ok || !result?.ok) throw Error(result?.message || 'No se pudo confirmar el envío. Intenta de nuevo.');
-   form.reset(); show('¡Gracias! Tu foto se guardó. Puedes enviar otra.');
-  } catch(error) {
-   show(error instanceof TypeError?'Revisa tu conexión e intenta de nuevo.':error.message,true);
-  } finally {send.disabled=false;input.disabled=false;}
+   for (let i=0;i<batch.length;i++) {
+    const file = batch[i];
+    show('Enviando foto ' + (i+1) + ' de ' + batch.length + '…');
+    try {
+     const photo = await prepare(file);
+     const response = await fetch('/.netlify/functions/recuerdos-foto',{method:'POST',headers:{'Content-Type':'application/octet-stream'},body:photo});
+     const result = await response.json().catch(()=>null);
+     if (!response.ok || !result?.ok) throw Error(result?.message || 'No se pudo confirmar el envío.');
+    } catch(error) {
+     const item = document.createElement('li');
+     item.textContent = file.name + ': ' + (error instanceof TypeError ? 'revisa tu conexión.' : error.message);
+     errors.append(item);
+     failed.push(file);
+    }
+   }
+   const saved = batch.length - failed.length;
+   pending = failed;
+   retry = failed.length > 0;
+   input.value = '';
+   errors.hidden = !retry;
+   if (!retry) {
+    show(saved === 1 ? '¡Gracias! Tu foto se guardó. Puedes enviar más.' : '¡Gracias! Se guardaron las ' + photos(saved) + '. Puedes enviar más.');
+   } else {
+    show((saved ? (saved === 1 ? 'Se guardó ' : 'Se guardaron ') + photos(saved) + '. ' : '') + 'No se confirmó el envío de ' + photos(failed.length) + '. Puedes reintentar solo esas fotos.',true);
+   }
+  } finally {
+   busy = false;
+   update();
+  }
  });
+ update();
 })();
 </script><footer><p>Eduardo José &amp; María Virginia</p></footer></main></body></html>
